@@ -12,6 +12,8 @@ import com.example.Proyecto_Eventos_Venta_Boletos.service.CompraService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -49,11 +51,16 @@ public class VentaApiController {
         return ResponseEntity.ok(resumen);
     }
 
-    // Registro de compra y cobro
     @PostMapping("/compras")
-    public ResponseEntity<CompraResponseDTO> procesarPago(@Valid @RequestBody ProcesarPagoDTO dto) {
+    public ResponseEntity<CompraResponseDTO> procesarPago(
+            @Valid @RequestBody ProcesarPagoDTO dto,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
         String nombreCompleto = dto.getFullName().trim() + " " + dto.getFirstLastName().trim() +
                 (dto.getSecondLastName() != null && !dto.getSecondLastName().isBlank() ? " " + dto.getSecondLastName().trim() : "");
+
+        // El correo del comprador se toma directamente del token JWT
+        String correoPropietario = userDetails.getUsername();
 
         Compra compra = compraService.registrarCompra(
                 dto.getEventoId(),
@@ -61,12 +68,11 @@ public class VentaApiController {
                 dto.getAsientos(),
                 dto.getCantidad(),
                 nombreCompleto,
-                dto.getEmail(),
+                correoPropietario,
                 dto.getPhone(),
                 dto.getPaymentMethod()
         );
 
-        // Transformación de la entidad Compra al DTO de respuesta
         CompraResponseDTO responseDTO = CompraResponseDTO.builder()
                 .id(compra.getId())
                 .codigoPedido(compra.getCodigoPedido())
@@ -82,9 +88,13 @@ public class VentaApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
+    // Confirmación de compra (solo accesible por el propietario del token)
     @GetMapping("/compras/{id}")
-    public ResponseEntity<ConfirmacionResponseDTO> obtenerConfirmacion(@PathVariable Long id) {
-        Map<String, Object> datos = compraService.datosConfirmacion(id);
+    public ResponseEntity<ConfirmacionResponseDTO> obtenerConfirmacion(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        Map<String, Object> datos = compraService.datosConfirmacion(id, userDetails.getUsername());
 
         ConfirmacionResponseDTO dto = ConfirmacionResponseDTO.builder()
                 .eventoId((Long) datos.get("eventoId"))

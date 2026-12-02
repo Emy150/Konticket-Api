@@ -328,9 +328,16 @@ public class CompraService {
     // ---------------------------------------------------------------- Confirmación
 
     @Transactional(readOnly = true)
-    public Map<String, Object> datosConfirmacion(Long compraId) {
+    public Map<String, Object> datosConfirmacion(Long compraId, String username) {
         Compra compra = compraRepository.findById(compraId)
                 .orElseThrow(() -> new ResourceNotFoundException("La compra con ID " + compraId + " no existe."));
+
+        // Validación de propiedad del recurso (IDOR protection)
+        if (compra.getAsistente() == null || !compra.getAsistente().getCorreo().equalsIgnoreCase(username)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "No tienes permiso para acceder a los detalles de esta compra."
+            );
+        }
         List<Boleto> boletos = compra.getBoletos() != null ? compra.getBoletos() : List.of();
         Boleto primero = boletos.isEmpty() ? null : boletos.get(0);
         Evento evento = primero != null ? primero.getEvento() : null;
