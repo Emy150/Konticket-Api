@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface AsistenteRepository extends JpaRepository<Asistente, Long> {
 
     Optional<Asistente> findByCorreo(String correo);
+
+    boolean existsByCorreo(String correo);
 }

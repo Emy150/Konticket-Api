@@ -1,38 +1,45 @@
 package com.example.Proyecto_Eventos_Venta_Boletos.config;
 
+import com.example.Proyecto_Eventos_Venta_Boletos.model.Asistente;
 import com.example.Proyecto_Eventos_Venta_Boletos.model.Organizador;
+import com.example.Proyecto_Eventos_Venta_Boletos.repository.AsistenteRepository;
 import com.example.Proyecto_Eventos_Venta_Boletos.repository.OrganizadorRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/**
- * Le dice a Spring Security cómo buscar a un organizador al iniciar sesión:
- * el correo es el usuario y la contraseña debe estar guardada con BCrypt.
- */
+import java.util.Optional;
+
 @Service
 public class OrganizadorDetailsService implements UserDetailsService {
 
-    private final OrganizadorRepository organizadorRepository;
+    @Autowired
+    private OrganizadorRepository organizadorRepository;
 
-    public OrganizadorDetailsService(OrganizadorRepository organizadorRepository) {
-        this.organizadorRepository = organizadorRepository;
-    }
+    @Autowired
+    private AsistenteRepository asistenteRepository;
 
     @Override
     public UserDetails loadUserByUsername(String correo) throws UsernameNotFoundException {
-        Organizador organizador = organizadorRepository.findByCorreo(correo.trim())
-                .orElseThrow(() -> new UsernameNotFoundException("No existe un organizador con ese correo"));
-
-        if (organizador.getContrasenia() == null || organizador.getContrasenia().isBlank()) {
-            throw new UsernameNotFoundException("El organizador no tiene contraseña registrada");
+        Optional<Organizador> organizador = organizadorRepository.findByCorreo(correo);
+        if (organizador.isPresent()) {
+            return User.builder()
+                    .username(organizador.get().getCorreo())
+                    .password(organizador.get().getContrasenia())
+                    .roles("ORGANIZADOR")
+                    .build();
         }
 
-        return User.withUsername(organizador.getCorreo())
-                .password(organizador.getContrasenia())
-                .roles("ORGANIZADOR")
+        Asistente asistente = asistenteRepository.findByCorreo(correo)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con correo: " + correo));
+
+        return User.builder()
+                .username(asistente.getCorreo())
+                .password(asistente.getContrasenia())
+                .roles("ASISTENTE")
                 .build();
     }
 }

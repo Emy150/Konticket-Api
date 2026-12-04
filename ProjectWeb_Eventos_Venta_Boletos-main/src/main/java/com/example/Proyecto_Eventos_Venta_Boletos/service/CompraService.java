@@ -367,4 +367,9 @@ public class CompraService {
         datos.put("totalPagado", compra.getMontoTotal());
         return datos;
     }
+
+    @Transactional(readOnly = true)
+    public List<Compra> obtenerHistorialPorCorreo(String correoAutenticado) {
+        return compraRepository.findByAsistenteCorreoIgnoreCaseOrderByFechaHoraDesc(correoAutenticado);
+    }
 }

@@ -1,8 +1,12 @@
 package com.example.Proyecto_Eventos_Venta_Boletos.controller;
 
 import com.example.Proyecto_Eventos_Venta_Boletos.dto.request.LoginRequestDTO;
+import com.example.Proyecto_Eventos_Venta_Boletos.dto.request.RegisterRequestDTO;
 import com.example.Proyecto_Eventos_Venta_Boletos.dto.response.AuthResponseDTO;
 import com.example.Proyecto_Eventos_Venta_Boletos.config.JwtService;
+import com.example.Proyecto_Eventos_Venta_Boletos.exception.BadRequestException;
+import com.example.Proyecto_Eventos_Venta_Boletos.model.Asistente;
+import com.example.Proyecto_Eventos_Venta_Boletos.repository.AsistenteRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,6 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -28,6 +33,12 @@ public class AuthController {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private AsistenteRepository asistenteRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request) {
@@ -61,4 +72,36 @@ public class AuthController {
                     .body(Map.of("error", "Credenciales inválidas"));
         }
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequestDTO request) {
+        String correoNormalizado = request.getCorreo().trim().toLowerCase();
+
+        if (asistenteRepository.existsByCorreo(correoNormalizado)) {
+            throw new BadRequestException("Ya existe una cuenta registrada con este correo electrónico.");
+        }
+
+        Asistente nuevoAsistente = Asistente.builder()
+                .nombre(request.getNombre().trim())
+                .telefono(request.getTelefono().trim())
+                .correo(correoNormalizado)
+                .contrasenia(passwordEncoder.encode(request.getContrasenia()))
+                .fechaNacimiento(request.getFechaNacimiento())
+                .build();
+
+        asistenteRepository.save(nuevoAsistente);
+
+        String token = jwtService.generateToken(nuevoAsistente.getCorreo());
+
+        AuthResponseDTO response = AuthResponseDTO.builder()
+                .token(token)
+                .type("Bearer")
+                .email(nuevoAsistente.getCorreo())
+                .rol("ROLE_ASISTENTE")
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+
 }
