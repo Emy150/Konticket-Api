@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>Proyecto_Eventos_Venta_Boletos</artifactId>
+	<artifactId>KonticketApi</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>
