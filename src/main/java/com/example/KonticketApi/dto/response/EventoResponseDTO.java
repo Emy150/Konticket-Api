@@ -26,4 +26,8 @@ public class EventoResponseDTO {
     private Double precioMaximo;
     private boolean disponible;
     private String estadoEvento;
+
+    private Integer boletosDisponibles;
+    private boolean conBoletos;
+    private String fecha;
 }

@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "boletos")
+@Table(name = "boletos", uniqueConstraints = {@UniqueConstraint(name = "UK_BOLETO_EVENTO_ASIENTO", columnNames = {"evento_id", "asiento_id"})})
 public class Boleto {
 
     @Id
@@ -22,7 +22,7 @@ public class Boleto {
     //LADO PROPIEDAD
     // Nullable: en venta general (sin mapa de asientos) un Boleto representa un TIPO/LOTE,
     // no una butaca concreta. El asiento se asigna solo cuando el evento usa mapa numerado.
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "asiento_id", nullable = true)
     private Asiento asiento;
 

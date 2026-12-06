@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.Normalizer;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -46,12 +47,18 @@ public class EventoController {
                 .filter(e -> precioMax >= 1500 || e.getPrecioMinimo() <= precioMax)
                 .filter(e -> {
                     if ("disponibles".equalsIgnoreCase(disponibilidad)) return e.isDisponible();
-                    if ("agotados".equalsIgnoreCase(disponibilidad)) return !e.isDisponible();
+                    if ("agotados".equalsIgnoreCase(disponibilidad)) return !e.getTiposBoleto().isEmpty() && !e.isDisponible();
                     return true;
                 })
                 .filter(e -> {
                     if ("Hoy".equalsIgnoreCase(tiempo)) {
                         return e.getFechaHoraEvento().toLocalDate().isEqual(LocalDateTime.now().toLocalDate());
+                    } else if ("FinDeSemana".equalsIgnoreCase(tiempo)) {
+                        LocalDateTime ahora = LocalDateTime.now();
+                        LocalDateTime domingo = ahora.with(DayOfWeek.SUNDAY).toLocalDate().atTime(23, 59, 59);
+                        LocalDateTime viernes = domingo.minusDays(2).toLocalDate().atStartOfDay();
+                        return !e.getFechaHoraEvento().isBefore(viernes)
+                                && !e.getFechaHoraEvento().isAfter(domingo);
                     } else if ("ProximoMes".equalsIgnoreCase(tiempo)) {
                         return e.getFechaHoraEvento().isBefore(LocalDateTime.now().plusMonths(1));
                     }
@@ -113,6 +120,9 @@ public class EventoController {
                 .precioMaximo(evento.getPrecioMaximo())
                 .disponible(evento.isDisponible())
                 .estadoEvento(evento.getEstadoEvento() != null ? evento.getEstadoEvento().name() : null)
+                .boletosDisponibles(evento.getBoletosDisponibles())
+                .conBoletos(!evento.getTiposBoleto().isEmpty())
+                .fecha(evento.getFecha())
                 .build();
     }
 

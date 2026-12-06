@@ -11,6 +11,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.example.KonticketApi.model.Administrador;
+import com.example.KonticketApi.repository.AdministradorRepository;
+
 import java.util.Optional;
 
 @Service
@@ -22,9 +25,27 @@ public class OrganizadorDetailsService implements UserDetailsService {
     @Autowired
     private AsistenteRepository asistenteRepository;
 
+    @Autowired
+    private AdministradorRepository administradorRepository;
+
+
     @Override
     public UserDetails loadUserByUsername(String correo) throws UsernameNotFoundException {
+
+        // 1. Buscar administrador
+        Optional<Administrador> administrador = administradorRepository.findByCorreo(correo);
+
+        if (administrador.isPresent()) {
+            return User.builder()
+                    .username(administrador.get().getCorreo())
+                    .password(administrador.get().getContrasenia())
+                    .roles("ADMIN")
+                    .build();
+        }
+
+        // 2. Buscar organizador
         Optional<Organizador> organizador = organizadorRepository.findByCorreo(correo);
+
         if (organizador.isPresent()) {
             return User.builder()
                     .username(organizador.get().getCorreo())
@@ -33,8 +54,13 @@ public class OrganizadorDetailsService implements UserDetailsService {
                     .build();
         }
 
+        // 3. Buscar asistente
         Asistente asistente = asistenteRepository.findByCorreo(correo)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con correo: " + correo));
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "Usuario no encontrado con correo: " + correo
+                        )
+                );
 
         return User.builder()
                 .username(asistente.getCorreo())
@@ -42,4 +68,7 @@ public class OrganizadorDetailsService implements UserDetailsService {
                 .roles("ASISTENTE")
                 .build();
     }
+
+
 }
+

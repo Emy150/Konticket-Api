@@ -76,9 +76,10 @@ public class Evento {
     @JoinColumn(name = "organizador_id", nullable = false)
     private Organizador organizador;
 
-    //@ManyToOne
-    //@JoinColumn(name = "recinto_id", nullable = false)
-    //private Recinto recinto;
+    //LADO PROPIEDAD
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recinto_id")
+    private Recinto recinto;
 
     // Tipos de boleto configurados por el organizador (sin los boletos ya vendidos)
     public List<Boleto> getTiposBoleto() {

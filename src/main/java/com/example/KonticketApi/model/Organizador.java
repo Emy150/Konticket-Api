@@ -47,7 +47,6 @@ public class Organizador {
                 ", nombre='" + nombre + '\'' +
                 ", telefono='" + telefono + '\'' +
                 ", correo='" + correo + '\'' +
-                ", contrasenia='" + contrasenia + '\'' +
                 ", fechaNacimiento=" + fechaNacimiento +
                 '}';
     }
