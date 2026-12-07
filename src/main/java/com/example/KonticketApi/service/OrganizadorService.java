@@ -25,11 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class OrganizadorService {
@@ -40,15 +36,22 @@ public class OrganizadorService {
     private final BoletoRepository boletoRepository;
     private final PasswordEncoder passwordEncoder;
 
+    //Cloudinary
+    private final CloudinaryStorageService cloudinaryStorageService;
+
     @Autowired
-    public OrganizadorService(OrganizadorRepository organizadorRepository, EventoRepository eventoRepository,
-                              CompraRepository compraRepository, BoletoRepository boletoRepository,
-                              PasswordEncoder passwordEncoder) {
+    public OrganizadorService(OrganizadorRepository organizadorRepository,
+                              EventoRepository eventoRepository,
+                              CompraRepository compraRepository,
+                              BoletoRepository boletoRepository,
+                              PasswordEncoder passwordEncoder,
+                              CloudinaryStorageService cloudinaryStorageService) {
         this.organizadorRepository = organizadorRepository;
         this.eventoRepository = eventoRepository;
         this.compraRepository = compraRepository;
         this.boletoRepository = boletoRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cloudinaryStorageService = cloudinaryStorageService;
     }
 
     // --- CRUD del Organizador ---
@@ -155,13 +158,28 @@ public class OrganizadorService {
 
         try {
             if (imagenFile != null && !imagenFile.isEmpty()) {
-                evento.setImagenEvento(imagenFile.getBytes());
+                Map<String, Object> resultado =
+                        cloudinaryStorageService.subirImagen(imagenFile, "banners");
+
+                evento.setImagenEventoUrl((String) resultado.get("secure_url"));
+                evento.setImagenEventoPublicId((String) resultado.get("public_id"));
+
+                // Las nuevas imágenes ya no se almacenan como LONGBLOB
+                evento.setImagenEvento(null);
             }
+
             if (croquisFile != null && !croquisFile.isEmpty()) {
-                evento.setCroquis(croquisFile.getBytes());
+                Map<String, Object> resultado =
+                        cloudinaryStorageService.subirImagen(croquisFile, "croquis");
+
+                evento.setCroquisUrl((String) resultado.get("secure_url"));
+                evento.setCroquisPublicId((String) resultado.get("public_id"));
+
+                evento.setCroquis(null);
             }
+
         } catch (IOException e) {
-            throw new RuntimeException("Error al procesar las imágenes del evento", e);
+            throw new RuntimeException("Error al subir las imágenes del evento a Cloudinary", e);
         }
 
         List<FilaTipo> filas = leerFilas(tipoId, tipoNombre, tipoPrecio, tipoAforo, tipoDescripcion);
