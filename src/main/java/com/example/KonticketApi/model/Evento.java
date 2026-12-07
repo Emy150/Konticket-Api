@@ -57,19 +57,6 @@ public class Evento {
     @Column(name = "croquis", columnDefinition = "LONGBLOB")
     private byte[] croquis;
 
-    //Imagenes en cloudinary
-    @Column(name = "imagen_evento_url", length = 1000)
-    private String imagenEventoUrl;
-
-    @Column(name = "imagen_evento_public_id", length = 255)
-    private String imagenEventoPublicId;
-
-    @Column(name = "croquis_url", length = 1000)
-    private String croquisUrl;
-
-    @Column(name = "croquis_public_url", length = 255)
-    private String croquisPublicId;
-
     @Column(name = "capacidad", nullable = false)
     private Integer capacidad;
 

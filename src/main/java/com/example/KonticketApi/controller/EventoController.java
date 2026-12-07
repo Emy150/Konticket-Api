@@ -5,12 +5,10 @@ import com.example.KonticketApi.dto.response.EventoResponseDTO;
 import com.example.KonticketApi.exception.ResourceNotFoundException;
 import com.example.KonticketApi.model.Evento;
 import com.example.KonticketApi.repository.EventoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -80,46 +78,24 @@ public class EventoController {
 
     // Banner del evento
     @GetMapping("/{id}/imagen")
-    public ResponseEntity<?> imagenEvento(@PathVariable Long id) {
+    public ResponseEntity<byte[]> imagenEvento(@PathVariable Long id) {
         Evento evento = eventoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("El evento con ID " + id + " no existe."));
-
-        // Si existe en Cloudinary, redirigir a su URL
-        if (evento.getImagenEventoUrl() != null && !evento.getImagenEventoUrl().isBlank()) {
-            return ResponseEntity
-                    .status(HttpStatus.FOUND)
-                    .location(URI.create(evento.getImagenEventoUrl()))
-                    .build();
+        if (evento.getImagenEvento() == null || evento.getImagenEvento().length == 0) {
+            throw new ResourceNotFoundException("El evento con ID " + id + " no tiene una imagen registrada.");
         }
-
-        // Compatibilidad con eventos antiguos almacenados en MySQL
-        if (evento.getImagenEvento() != null && evento.getImagenEvento().length > 0) {
-            return respuestaImagen(evento.getImagenEvento());
-        }
-
-        throw new ResourceNotFoundException("El evento con ID " + id + " no tiene una imagen registrada.");
+        return respuestaImagen(evento.getImagenEvento());
     }
 
     // Croquis del recinto
     @GetMapping("/{id}/croquis")
-    public ResponseEntity<?> croquisEvento(@PathVariable Long id) {
+    public ResponseEntity<byte[]> croquisEvento(@PathVariable Long id) {
         Evento evento = eventoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("El evento con ID " + id + " no existe."));
-
-        // Si existe en Cloudinary, redirigir a su URL
-        if (evento.getCroquisUrl() != null && !evento.getCroquisUrl().isBlank()) {
-            return ResponseEntity
-                    .status(HttpStatus.FOUND)
-                    .location(URI.create(evento.getCroquisUrl()))
-                    .build();
+        if (evento.getCroquis() == null || evento.getCroquis().length == 0) {
+            throw new ResourceNotFoundException("El evento con ID " + id + " no tiene un croquis registrado.");
         }
-
-        // Compatibilidad con eventos antiguos almacenados en MySQL
-        if (evento.getCroquis() != null && evento.getCroquis().length > 0) {
-            return respuestaImagen(evento.getCroquis());
-        }
-
-        throw new ResourceNotFoundException("El evento con ID " + id + " no tiene un croquis registrado.");
+        return respuestaImagen(evento.getCroquis());
     }
 
     private EventoResponseDTO aEventoResponseDTO(Evento evento) {

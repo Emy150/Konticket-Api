@@ -193,8 +193,8 @@ public class OrganizadorApiController {
             res.put("estadoEvento", ev.getEstadoEvento() != null ? ev.getEstadoEvento().name() : "DISPONIBLE");
             res.put("lineup", lineup);
             res.put("conVentas", ev.isConVentas());
-            res.put("tieneImagen", (ev.getImagenEventoUrl() != null && !ev.getImagenEventoUrl().isBlank()) || (ev.getImagenEvento() != null && ev.getImagenEvento().length > 0));
-            res.put("tieneCroquis", (ev.getCroquisUrl() != null && !ev.getCroquisUrl().isBlank()) || (ev.getCroquis() != null && ev.getCroquis().length > 0));
+            res.put("tieneImagen", ev.getImagenEvento() != null && ev.getImagenEvento().length > 0);
+            res.put("tieneCroquis", ev.getCroquis() != null && ev.getCroquis().length > 0);
             res.put("tiposExistentes", tipos);
             return ResponseEntity.ok(res);
         } catch (IllegalArgumentException | SecurityException e) {
