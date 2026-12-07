@@ -71,3 +71,14 @@ src/main/resources/
 ├── static/css/    Hojas de estilo
 └── templates/     Vistas Thymeleaf
 ```
+
+## Cloudinary
+
+En el apartado application.properties se deben ingresar los siguientes campos:
+
+#Cloudinary
+cloudinary.cloud-name=TU_CLOUD_NAME
+cloudinary.api-key=TU_API_KEY
+cloudinary.api-secret=TU_API_SECRET
+
+Entrar a cuenta personal para activar el almacenamiento de imagenes de eventos en cloudinary.
