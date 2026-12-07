@@ -338,19 +338,44 @@ public class CompraService {
                     "No tienes permiso para acceder a los detalles de esta compra."
             );
         }
+
         List<Boleto> boletos = compra.getBoletos() != null ? compra.getBoletos() : List.of();
         Boleto primero = boletos.isEmpty() ? null : boletos.get(0);
         Evento evento = primero != null ? primero.getEvento() : null;
 
-        List<String> asientos = boletos.stream().map(Boleto::getCodigoAsiento).filter(a -> a != null).sorted().toList();
+        List<String> asientos = boletos.stream()
+                .map(Boleto::getCodigoAsiento)
+                .filter(a -> a != null)
+                .sorted()
+                .toList();
+
         String zona = primero == null ? "" : MapaRecinto.porCodigo(primero.getZonaCodigo())
-                .map(MapaRecinto.Zona::nombre).orElse(primero.getTipoNombre());
+                .map(MapaRecinto.Zona::nombre)
+                .orElse(primero.getTipoNombre());
+
+        List boletosDigitales = new ArrayList<>();
+        for (int i = 0; i < boletos.size(); i++) {
+            Boleto b = boletos.get(i);
+            String zonaBoleto = MapaRecinto.porCodigo(b.getZonaCodigo())
+                    .map(MapaRecinto.Zona::nombre)
+                    .orElse(b.getTipoNombre() != null ? b.getTipoNombre() : "General");
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("numero", i + 1);
+            item.put("total", boletos.size());
+            item.put("codigo", compra.getCodigoPedido() + "-" + (i + 1));
+            item.put("asiento", b.getCodigoAsiento() != null ? b.getCodigoAsiento() : "General");
+            item.put("zona", zonaBoleto);
+            item.put("precio", b.getPrecio() != null ? b.getPrecio() : 0.0);
+            boletosDigitales.add(item);
+        }
 
         Map<String, Object> datos = new LinkedHashMap<>();
         datos.put("eventoId", evento != null ? evento.getId() : null);
         datos.put("eventoNombre", evento != null ? evento.getNombre() : null);
         datos.put("eventoLugar", evento != null ? evento.getLugar() : null);
         datos.put("eventoFecha", evento != null ? evento.getFechaCompleta() : null);
+        datos.put("categoria", evento != null ? evento.getCategoria() : "EVENTO");
         datos.put("titularNombre", compra.getAsistente().getNombre());
         datos.put("titularEmail", compra.getAsistente().getCorreo());
         datos.put("titularTelefono", compra.getAsistente().getTelefono());
@@ -365,6 +390,7 @@ public class CompraService {
         datos.put("asientos", asientos.isEmpty() ? "Admisión general" : String.join(", ", asientos));
         datos.put("cantidadBoletos", compra.getTotalVendidos());
         datos.put("totalPagado", compra.getMontoTotal());
+        datos.put("boletosDigitales", boletosDigitales);
         return datos;
     }
 

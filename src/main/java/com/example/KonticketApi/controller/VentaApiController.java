@@ -94,23 +94,27 @@ public class VentaApiController {
     }
 
     @GetMapping("/compras")
-    public ResponseEntity<List<CompraResponseDTO>> obtenerHistorialCompras(
+    public ResponseEntity<List> obtenerHistorialCompras(
             @AuthenticationPrincipal UserDetails userDetails) {
 
         List<Compra> compras = compraService.obtenerHistorialPorCorreo(userDetails.getUsername());
 
-        List<CompraResponseDTO> historial = compras.stream()
-                .map(compra -> CompraResponseDTO.builder()
-                        .id(compra.getId())
-                        .codigoPedido(compra.getCodigoPedido())
-                        .fechaHoraCompra(compra.getFechaHora())
-                        .metodoPago(compra.getMetodoPago())
-                        .montoTotal(compra.getMontoTotal())
-                        .totalVendidos(compra.getTotalVendidos())
-                        .asistenteId(compra.getAsistente() != null ? compra.getAsistente().getId() : null)
-                        .asistenteNombre(compra.getAsistente() != null ? compra.getAsistente().getNombre() : null)
-                        .asistenteCorreo(compra.getAsistente() != null ? compra.getAsistente().getCorreo() : null)
-                        .build())
+        List historial = compras.stream()
+                .map(compra -> {
+                    Map<String, Object> item = compraService.datosConfirmacion(compra.getId(), userDetails.getUsername());
+                    item.put("id", compra.getId());
+                    item.put("folio", compra.getCodigoPedido());
+
+                    boolean pasado = false;
+                    if (compra.getBoletos() != null && !compra.getBoletos().isEmpty()
+                            && compra.getBoletos().get(0).getEvento() != null
+                            && compra.getBoletos().get(0).getEvento().getFechaHoraEvento() != null) {
+                        pasado = compra.getBoletos().get(0).getEvento().getFechaHoraEvento()
+                                .isBefore(java.time.LocalDateTime.now());
+                    }
+                    item.put("eventoPasado", pasado);
+                    return item;
+                })
                 .toList();
 
         return ResponseEntity.ok(historial);
