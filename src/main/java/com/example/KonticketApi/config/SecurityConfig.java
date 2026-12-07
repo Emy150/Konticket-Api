@@ -65,7 +65,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/cotizaciones").permitAll()
                         // Endpoints protegidos de compras (requieren JWT válido)
                         .requestMatchers("/api/v1/compras/**").authenticated()
-                        // Cualquier otra ruta requiere autenticación
+                        // Endpoints de Organizador
+                        .requestMatchers("/api/v1/organizador/**").hasRole("ORGANIZADOR")
+                        // Cualquier otra ruta requiere autenticación (SIEMPRE AL FINAL)
                         .anyRequest().authenticated()
                 )
                 // Si alguien entra sin token, responde 401 JSON limpio en lugar de redirigir a un HTML

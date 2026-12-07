@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CompraRepository extends JpaRepository<Compra, Long> {
@@ -21,6 +22,8 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
                                    @Param("desde") LocalDateTime desde);
 
     boolean existsByCodigoPedido(String codigoPedido);
+
+    Optional<Compra> findByCodigoPedido(String codigoPedido);
 
     List<Compra> findByAsistenteCorreoIgnoreCaseOrderByFechaHoraDesc(String correo);
 }
