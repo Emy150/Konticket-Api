@@ -173,6 +173,7 @@ public class OrganizadorApiController {
                 m.put("cantidad", t.getCantidad());
                 m.put("cantidadVendida", t.getCantidadVendida());
                 m.put("descripcion", t.getDescripcion());
+
                 return m;
             }).toList();
 
@@ -187,6 +188,7 @@ public class OrganizadorApiController {
             res.put("descripcion", ev.getDescripcion());
             res.put("categoria", ev.getCategoria());
             res.put("lugar", ev.getLugar());
+
             res.put("fechaHoraEvento", ev.getFechaHoraEvento() != null ? ev.getFechaHoraEvento().toString() : "");
             res.put("capacidad", ev.getCapacidad());
             res.put("modalidadAsientos", ev.getModalidadAsientos() != null ? ev.getModalidadAsientos() : "GENERAL");

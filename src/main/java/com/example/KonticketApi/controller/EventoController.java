@@ -99,6 +99,7 @@ public class EventoController {
     }
 
     private EventoResponseDTO aEventoResponseDTO(Evento evento) {
+        boolean agotadoManual = evento.getEstadoEvento() == EstadoEventoENUM.AGOTADO;
         return EventoResponseDTO.builder()
                 .id(evento.getId())
                 .nombre(evento.getNombre())
@@ -113,6 +114,8 @@ public class EventoController {
                 .precioMaximo(evento.getPrecioMaximo())
                 .disponible(evento.isDisponible())
                 .estadoEvento(evento.getEstadoEvento() != null ? evento.getEstadoEvento().name() : null)
+                .boletosDisponibles(agotadoManual ? 0 : evento.getBoletosDisponibles())
+                .conBoletos(evento.isDisponible())
                 .build();
     }
 

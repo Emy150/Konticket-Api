@@ -4,6 +4,7 @@ import com.example.KonticketApi.dto.ResumenCompraDTO;
 import com.example.KonticketApi.dto.ZonaVentaDTO;
 import com.example.KonticketApi.dto.request.CotizacionRequestDTO;
 import com.example.KonticketApi.dto.response.CompraResponseDTO;
+import com.example.KonticketApi.exception.ResourceNotFoundException;
 import com.example.KonticketApi.model.Compra;
 import com.example.KonticketApi.model.Evento;
 import com.example.KonticketApi.repository.CompraRepository;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,10 +38,15 @@ public class VentaApiController {
     }
 
     @GetMapping("/eventos/{id}/opciones-venta")
-    public ResponseEntity<List<ZonaVentaDTO>> obtenerOpcionesVenta(@PathVariable Long id) {
+    public ResponseEntity obtenerOpcionesVenta(@PathVariable Long id) {
         Evento evento = eventoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("El evento solicitado no existe"));
-        return ResponseEntity.ok(compraService.opcionesDeVenta(evento));
+                .orElseThrow(() -> new ResourceNotFoundException("El evento solicitado no existe"));
+
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("usaMapa", compraService.usaMapa(evento));
+        resp.put("maximoPorCompra", CompraService.MAXIMO_POR_COMPRA);
+        resp.put("opciones", compraService.opcionesDeVenta(evento));
+        return ResponseEntity.ok(resp);
     }
 
     @PostMapping("/cotizaciones")
