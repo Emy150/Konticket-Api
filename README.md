@@ -1,73 +1,124 @@
-# Konticket — Plataforma de Venta de Boletos para Eventos
+# Konticket API — Backend REST
 
-Aplicación web para publicar eventos locales y vender boletos en línea. Los organizadores
-crean eventos con sus tipos de boleto y consultan métricas de venta; los asistentes exploran
-el catálogo y compran sus boletos.
+API RESTful desarrollada con **Spring Boot** para la gestión integral de eventos, control de aforo, venta de boletos (admisión general y mapa numerado por zonas), generación de reservaciones con código QR y autenticación mediante **JWT**.
 
-## Tecnologías
+## Integrantes del Equipo
+* Emily Lara
+* Alejandro García Trejo
+* Jesús Alfonso Valdez Alarcón
 
-- Java 25
-- Spring Boot 4 (Spring MVC, Spring Data JPA, Spring Security)
-- Thymeleaf
-- MySQL 8
-- Lombok
-- Maven
+**Materia:** Aplicaciones Web (Plan 2023) — Unidad IV: Avance 4.2 (Entrega Final)
 
-## Requisitos
+---
 
-- JDK 25
-- MySQL 8 en ejecución en `localhost:3306`
+## Tecnologías Utilizadas
+* **Lenguaje:** Java 17+
+* **Framework:** Spring Boot 3 (Spring Web, Spring Data JPA, Spring Security)
+* **Autenticación y Seguridad:** JSON Web Tokens (JWT) + BCrypt Password Encoder
+* **Base de Datos:** MySQL 8+ (`konticket_db`)
+* **Gestión de Dependencias:** Maven
+* **Arquitectura:** Cliente-Servidor desacoplada (API REST stateless con CORS habilitado)
 
-## Configuración
+---
 
-Las credenciales de la base de datos están en `src/main/resources/application.properties`:
+## Requisitos Previos
+1. **Java JDK 17** o superior instalado y configurado en el `PATH`.
+2. **Maven 3.8+** (o utilizar el wrapper `./mvnw` incluido en el proyecto).
+3. **MySQL Server 8.0+** en ejecución en el puerto `3306`.
+4. IDE recomendado: IntelliJ IDEA, Eclipse o VS Code con extensión de Java.
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/konticket_db?serverTimezone=UTC&createDatabaseIfNotExist=true
-spring.datasource.username=root
-spring.datasource.password=123
-```
+---
 
-Ajusta usuario y contraseña a tu instalación local (no subas tus credenciales personales al repositorio).
-La base `konticket_db` y sus tablas se crean automáticamente al iniciar la aplicación.
+## Configuración del Entorno de Desarrollo
 
-## Ejecución
+1. **Clonar el repositorio:**
+   ```bash
+   git clone <URL_DEL_REPOSITORIO_BACKEND>
+   cd Konticket-Api
+   ```
+
+2. **Crear la base de datos en MySQL:**
+   ```sql
+   CREATE DATABASE IF NOT EXISTS konticket_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+3. **Configurar `src/main/resources/application.properties`:**
+   Verifica que las credenciales de conexión coincidan con tu entorno local de MySQL:
+   ```properties
+   server.port=8080
+
+   spring.datasource.url=jdbc:mysql://localhost:3306/konticket_db?useSSL=false&serverTimezone=America/Hermosillo&allowPublicKeyRetrieval=true
+   spring.datasource.username=root
+   spring.datasource.password=TU_PASSWORD_MYSQL
+
+   spring.jpa.hibernate.ddl-auto=update
+   spring.jpa.show-sql=false
+   ```
+
+---
+
+## Ejecución del Backend
+
+Desde la raíz del proyecto `Konticket-Api`:
 
 ```bash
-# Linux / macOS / Git Bash
 ./mvnw spring-boot:run
+```
+*(En Windows PowerShell o CMD puedes usar `mvnw.cmd spring-boot:run` o ejecutar la clase principal `KonticketApiApplication` directamente desde el IDE).*
 
-# Windows (CMD o PowerShell)
-mvnw.cmd spring-boot:run
+El servidor quedará disponible en: **`http://localhost:8080`**
+
+---
+
+## Credenciales de Prueba
+
+### Rol: Organizador (Panel de Gestión)
+* **Correo:** `organizador@konticket.mx`
+* **Contraseña:** `Konticket123`
+
+> **Nota si se inicia con una base de datos vacía:** En caso de levantar `konticket_db` desde cero sin datos precargados, ejecuta la aplicación una vez para que Hibernate genere las tablas y registra el organizador inicial (o utiliza un `CommandLineRunner` de inicialización) antes de probar el panel administrativo.
+
+### Rol: Asistente (Storefront / Comprador)
+* **Correo:** `Emy@gmail.com`
+* **Contraseña:** `Emy123`
+* *También es posible registrar nuevas cuentas de asistente directamente desde la vista `registro.html` del Storefront.*
+
+---
+
+## Estructura General del Proyecto
+
+```text
+Konticket-Api/
+├── src/main/java/com/example/KonticketApi/
+│   ├── config/          # Configuración de Spring Security, CORS y filtros JWT
+│   ├── controller/      # Controladores REST (/api/v1/auth, /eventos, /compras, /organizador)
+│   ├── dto/             # Objetos de transferencia de datos (Request / Response)
+│   ├── EstadosENUM/     # Enumeraciones de estado (EstadoEventoENUM, BoletoEstadoENUM, TipoZonaENUM)
+│   ├── exception/       # Manejo global de excepciones HTTP (400, 403, 404, 500)
+│   ├── model/           # Entidades JPA (Evento, Boleto, Compra, Asistente, Organizador, Recinto, Zona)
+│   ├── repository/      # Repositorios Spring Data JPA
+│   ├── security/        # Generación y validación de tokens JWT
+│   ├── service/         # Lógica de negocio (CompraService, OrganizadorService, AuthService)
+│   └── util/            # Plantilla de zonas y aforos del recinto (MapaRecinto)
+├── src/main/resources/
+│   └── application.properties
+├── pom.xml
+└── README.md
 ```
 
-La aplicación queda disponible en http://localhost:8080 
-Ademas de crearse un organizador por defecto con los datos
-correo : organizador@konticket.mx
-contraseña : Konticket123
+---
 
-## Pantallas principales
+## Principales Endpoints de la API
 
-| Ruta                          | Descripción                                      |
-|-------------------------------|--------------------------------------------------|
-| `/`                           | Catálogo de eventos                              |
-| `/venta-boletos?id={id}`      | Selección y compra de boletos                    |
-| `/mis-boletos`                | Boletos del asistente                            |
-| `/organizador/panel`          | Panel del organizador con métricas e inventario  |
-| `/organizador/evento/nuevo`   | Formulario para crear eventos                    |
-
-## Estructura del proyecto
-
-```
-src/main/java/com/example/Proyecto_Eventos_Venta_Boletos/
-├── config/        Configuración (seguridad, datos iniciales)
-├── controller/    Controladores web
-├── dto/           Objetos para métricas e inventario del panel
-├── EstadosENUM/   Enumeraciones de estados y tipos
-├── model/         Entidades JPA
-├── repository/    Repositorios Spring Data
-└── service/       Lógica de negocio
-src/main/resources/
-├── static/css/    Hojas de estilo
-└── templates/     Vistas Thymeleaf
-```
+| Método | Endpoint | Acceso | Descripción |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/login` | Público | Inicio de sesión y emisión de token JWT |
+| `POST` | `/api/v1/auth/register` | Público | Registro de nueva cuenta de asistente |
+| `GET` | `/api/v1/eventos` | Público | Catálogo de eventos con filtros (categoría, fecha, precio, estado) |
+| `GET` | `/api/v1/eventos/{id}` | Público | Detalle de un evento específico |
+| `GET` | `/api/v1/eventos/{id}/opciones-venta` | Público | Zonas, disponibilidad y configuración de mapa del evento |
+| `POST` | `/api/v1/cotizaciones` | Autenticado | Cálculo de subtotal, cargos por servicio (12%) e IVA (16%) |
+| `POST` | `/api/v1/compras` | Autenticado | Procesamiento de compra y generación de boletos digitales |
+| `GET` | `/api/v1/compras` | Autenticado | Historial de compras y boletos QR del asistente |
+| `GET` | `/api/v1/organizador/panel` | Organizador | Métricas, curva de ventas e inventario por evento |
+| `POST` | `/api/v1/organizador/eventos` | Organizador | Creación y edición de eventos (incluye imágenes y tipos de boleto) |
